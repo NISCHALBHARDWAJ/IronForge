@@ -1,4 +1,4 @@
-# Iron Forge — Gym Website (Java Backend)
+# Iron Forge Vitalify: An AI-Powered Fitness Coach and Lifestyle Management System
 
 A responsive gym website: a static HTML/CSS/JS frontend talking to a **Java (Spring Boot)** REST API backend, in place of the Node.js/Express version in the original brief.
 
