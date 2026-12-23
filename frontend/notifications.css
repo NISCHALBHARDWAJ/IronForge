@@ -1,0 +1,50 @@
+/* =========================================================
+   Iron Forge — notification bell + Notifications page
+   Uses the design tokens from style.css
+   ========================================================= */
+
+/* ---------- nav bell ---------- */
+.notif-link{ position:relative; display:inline-flex; align-items:center; gap:6px; }
+.notif-text{ display:none; }
+.notif-badge{
+  position:absolute; top:-9px; right:-11px;
+  min-width:18px; height:18px; padding:0 5px; border-radius:9px;
+  background:var(--ember); color:var(--ink);
+  font-family:var(--mono); font-size:0.68rem; font-weight:600;
+  display:grid; place-items:center; line-height:1;
+}
+.notif-badge[hidden]{ display:none; }
+
+@media (max-width:768px){
+  .notif-text{ display:inline; }
+  .notif-badge{ position:static; margin-left:2px; }
+}
+
+/* ---------- Notifications page ---------- */
+.next-card{
+  background:var(--iron-2); border:1px solid var(--line); border-left:4px solid var(--ember);
+  border-radius:var(--radius); padding:26px 28px; color:var(--chalk); margin-bottom:8px;
+}
+.next-label{
+  display:block; font-family:var(--mono); font-size:0.75rem; letter-spacing:0.12em;
+  text-transform:uppercase; color:var(--ember); margin-bottom:6px;
+}
+.next-when{
+  display:block; font-family:var(--display); text-transform:uppercase;
+  font-weight:400; font-size:clamp(1.8rem, 5vw, 2.8rem); line-height:1.05;
+}
+.next-date{ margin:10px 0 2px; font-size:1.05rem; }
+.next-goal{ margin:0 0 18px; color:var(--steel); font-family:var(--mono); font-size:0.85rem; }
+
+.notif-item{
+  display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;
+  background:var(--iron-2); border:1px solid var(--line); border-radius:var(--radius);
+  padding:16px 20px; color:var(--chalk);
+}
+.notif-item p{ margin:4px 0 0; color:var(--steel); font-family:var(--mono); font-size:0.82rem; }
+.notif-when{ font-family:var(--mono); font-size:0.8rem; color:var(--ember); white-space:nowrap; }
+.notif-item.is-past{ opacity:0.6; }
+.notif-item.is-past .notif-when{ color:var(--steel); }
+.notif-empty{ color:var(--steel); font-family:var(--mono); font-size:0.9rem; }
+.notif-empty a{ color:var(--ember); font-weight:600; }
+.notif-tip{ margin-top:28px; color:var(--steel); font-size:0.85rem; max-width:640px; }

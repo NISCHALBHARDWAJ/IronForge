@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Iron Forge — Strength &amp; Conditioning Gym</title>
+<meta name="description" content="Iron Forge gym — programs, trainers, membership plans and free trial bookings.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ============ NAV ============ -->
+<header class="site-header">
+  <div class="wrap nav">
+    <a href="#home" class="logo">IRON<span>FORGE</span></a>
+    <button class="nav-toggle" id="navToggle" aria-label="Toggle menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+    <nav class="nav-links" id="navLinks">
+      <a href="#plans">Membership</a>
+      <a href="#trainers">Trainers</a>
+      <a href="#programs">Programs</a>
+      <a href="#gallery">Gallery</a>
+      <a href="#testimonials">Reviews</a>
+      <a href="#contact">Contact</a>
+      <a href="#booking">Free Trial</a>
+      <span id="authNavSlot" class="auth-nav-slot"></span>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+  <!-- ============ HERO ============ -->
+  <section class="hero" id="home">
+    <div class="hero-grain" aria-hidden="true"></div>
+    <div class="wrap hero-inner">
+      <p class="eyebrow">Strength &amp; Conditioning · Est. 2016</p>
+      <h1>FORGE YOUR<br>STRONGEST SELF</h1>
+      <p class="hero-sub">Barbell strength, conditioning and coaching — built around your first rep, your hundredth, and every plate after that.</p>
+      <div class="hero-actions">
+        <a href="#booking" class="btn btn-primary">Book a Free Trial</a>
+        <a href="#plans" class="btn btn-ghost">See Membership Plans</a>
+      </div>
+    </div>
+    <div class="stat-strip">
+      <div class="wrap stat-grid">
+        <div class="stat"><span class="stat-num">500+</span><span class="stat-label">Active Members</span></div>
+        <div class="stat"><span class="stat-num">12</span><span class="stat-label">Certified Trainers</span></div>
+        <div class="stat"><span class="stat-num">8</span><span class="stat-label">Weekly Class Formats</span></div>
+        <div class="stat"><span class="stat-num">24/7</span><span class="stat-label">Floor Access</span></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="plate-divider" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+
+  <!-- ============ MEMBERSHIP PLANS ============ -->
+  <section class="section" id="plans">
+    <div class="wrap">
+      <p class="eyebrow">Membership</p>
+      <h2>Pick your load</h2>
+      <p class="section-lede">Every plan starts at the same bar — heavier plans add coaching, classes and check-ins on top.</p>
+      <div class="plan-grid" id="planGrid"><!-- plan cards injected by script.js --></div>
+    </div>
+  </section>
+
+  <div class="plate-divider" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+
+  <!-- ============ TRAINERS ============ -->
+  <section class="section section-dark" id="trainers">
+    <div class="wrap">
+      <p class="eyebrow">Coaching Staff</p>
+      <h2>Trainers who spot you</h2>
+      <p class="section-lede">Every trainer here competed, coached, or rehabbed their way back — they know the work from the inside.</p>
+      <div class="trainer-grid" id="trainerGrid"><!-- trainer cards injected by script.js --></div>
+    </div>
+  </section>
+
+  <!-- ============ PROGRAMS ============ -->
+  <section class="section" id="programs">
+    <div class="wrap">
+      <p class="eyebrow">Programs</p>
+      <h2>Six ways to train</h2>
+      <p class="section-lede">Drop in, follow a track, or mix formats week to week — programming adjusts to where you are.</p>
+      <div class="program-grid" id="programGrid"><!-- program cards injected by script.js --></div>
+    </div>
+  </section>
+
+  <div class="plate-divider" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+
+  <!-- ============ GALLERY ============ -->
+  <section class="section section-dark" id="gallery">
+    <div class="wrap">
+      <p class="eyebrow">Inside the Gym</p>
+      <h2>The floor, the plates, the people</h2>
+      <div class="gallery-grid">
+        <div class="gallery-item g-tall"><span>Free-weight floor</span></div>
+        <div class="gallery-item"><span>Squat rack row</span></div>
+        <div class="gallery-item"><span>Group class</span></div>
+        <div class="gallery-item"><span>Conditioning zone</span></div>
+        <div class="gallery-item g-wide"><span>Member event night</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TESTIMONIALS ============ -->
+  <section class="section" id="testimonials">
+    <div class="wrap">
+      <p class="eyebrow">Member Results</p>
+      <h2>What the floor says</h2>
+      <div class="testimonial-grid">
+        <blockquote class="testimonial">
+          <p>"Added 40kg to my deadlift in six months. The coaching here actually corrects your form instead of just counting reps."</p>
+          <cite>— Priya S., member since 2023</cite>
+        </blockquote>
+        <blockquote class="testimonial">
+          <p>"First gym where I didn't feel lost on day one. The free trial session mapped out an entire first month for me."</p>
+          <cite>— Rohan M., member since 2024</cite>
+        </blockquote>
+        <blockquote class="testimonial">
+          <p>"Clean equipment, real spotters, and a front desk that remembers your name. Worth every rupee of the Premium plan."</p>
+          <cite>— Ananya K., member since 2022</cite>
+        </blockquote>
+      </div>
+    </div>
+  </section>
+
+  <div class="plate-divider" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+
+  <!-- ============ FREE TRIAL BOOKING ============ -->
+  <section class="section section-dark" id="booking">
+    <div class="wrap two-col">
+      <div>
+        <p class="eyebrow">No Cost, No Contract</p>
+        <h2>Book your free trial session</h2>
+        <p class="section-lede">One session, one coach, zero pressure. Tell us when works and what you're training for — we'll set up the floor for you.</p>
+      </div>
+      <form class="card-form" id="bookingForm" novalidate>
+        <div class="form-row">
+          <label for="bName">Name</label>
+          <input type="text" id="bName" name="name" required>
+        </div>
+        <div class="form-row">
+          <label for="bEmail">Email</label>
+          <input type="email" id="bEmail" name="email" required>
+        </div>
+        <div class="form-row two">
+          <div>
+            <label for="bDate">Preferred date</label>
+            <input type="date" id="bDate" name="preferredDate" required>
+          </div>
+          <div>
+            <label for="bTime">Preferred time</label>
+            <input type="time" id="bTime" name="preferredTime" required>
+          </div>
+        </div>
+        <div class="form-row">
+          <label for="bGoal">Fitness goal</label>
+          <select id="bGoal" name="fitnessGoal">
+            <option value="Weight loss">Weight loss</option>
+            <option value="Muscle building">Muscle building</option>
+            <option value="General conditioning">General conditioning</option>
+            <option value="Strength / powerlifting">Strength / powerlifting</option>
+            <option value="Mobility & recovery">Mobility &amp; recovery</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Reserve My Session</button>
+        <p class="form-status" id="bookingStatus" role="status"></p>
+      </form>
+    </div>
+  </section>
+
+  <!-- ============ CONTACT ============ -->
+  <section class="section" id="contact">
+    <div class="wrap two-col">
+      <div>
+        <p class="eyebrow">Get in Touch</p>
+        <h2>Questions before you join?</h2>
+        <p class="section-lede">Ask about programming, corporate memberships, or just come see the floor.</p>
+        <ul class="contact-list">
+          <li><span>Address</span>12 MG Road, Ghaziabad, Uttar Pradesh</li>
+          <li><span>Phone</span>+91 98765 43210</li>
+          <li><span>Hours</span>Mon–Sat, 5:00 AM – 11:00 PM</li>
+        </ul>
+      </div>
+      <form class="card-form" id="contactForm" novalidate>
+        <div class="form-row">
+          <label for="cName">Name</label>
+          <input type="text" id="cName" name="name" required>
+        </div>
+        <div class="form-row">
+          <label for="cEmail">Email</label>
+          <input type="email" id="cEmail" name="email" required>
+        </div>
+        <div class="form-row">
+          <label for="cPhone">Phone (optional)</label>
+          <input type="tel" id="cPhone" name="phone">
+        </div>
+        <div class="form-row">
+          <label for="cMessage">Message</label>
+          <textarea id="cMessage" name="message" rows="4" required></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Send Message</button>
+        <p class="form-status" id="contactStatus" role="status"></p>
+      </form>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <a href="#home" class="logo">IRON<span>FORGE</span></a>
+    <p>© 2026 Iron Forge Gym. All rights reserved.</p>
+  </div>
+</footer>
+
+<script src="config.js"></script>
+<script src="auth.js"></script>
+<script src="script.js"></script>
+<script src="ai-chat.js"></script>
+</body>
+</html>

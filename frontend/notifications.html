@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Notifications — Iron Forge</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="notifications.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap nav">
+    <a href="index.html" class="logo">IRON<span>FORGE</span></a>
+    <nav class="nav-links" id="navLinks">
+      <span id="authNavSlot" class="auth-nav-slot"></span>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="section section-dark">
+    <div class="wrap">
+      <p class="eyebrow">Notifications</p>
+      <h2>Your sessions</h2>
+      <p class="section-lede" id="notifLede">Loading your sessions&hellip;</p>
+
+      <div id="nextSession"></div>
+
+      <h3 class="account-subheading">Coming up</h3>
+      <div id="upcomingList" class="bookings-list"></div>
+
+      <h3 class="account-subheading">Past sessions</h3>
+      <div id="pastList" class="bookings-list"></div>
+
+      <p class="notif-tip">
+        Sessions appear here when the email on the booking matches your account email.
+        Book with the same email you signed up with.
+      </p>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <a href="index.html" class="logo">IRON<span>FORGE</span></a>
+    <p>© 2026 Iron Forge Gym. All rights reserved.</p>
+  </div>
+</footer>
+
+<script src="config.js"></script>
+<script src="auth.js"></script>
+<script>
+// Members only.
+if (!isLoggedIn()) { window.location.href = "login.html"; }
+
+const $ = (id) => document.getElementById(id);
+
+// DOM building with textContent (never innerHTML), so booking text can't inject markup.
+function h(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+
+function formatDate(d) {
+  return d.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+}
+function formatTime(d) {
+  return d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+}
+
+function downloadIcs(b, start) {
+  const blob = new Blob([buildIcs(b, start)], { type: "text/calendar" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "iron-forge-session.ics";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+let sessions = []; // { booking, start: Date }, sorted by start time
+
+function render() {
+  const now = Date.now();
+  const upcoming = sessions.filter((s) => s.start.getTime() > now);
+  const past = sessions.filter((s) => s.start.getTime() <= now).reverse(); // most recent first
+
+  // lede
+  $("notifLede").textContent = upcoming.length
+    ? "You have " + upcoming.length + (upcoming.length === 1 ? " upcoming session." : " upcoming sessions.")
+    : "You have no upcoming sessions.";
+
+  // next session card
+  const next = $("nextSession");
+  next.replaceChildren();
+  if (upcoming.length) {
+    const { booking, start } = upcoming[0];
+    const card = h("div", "next-card");
+    card.append(
+      h("span", "next-label", "Next session"),
+      h("strong", "next-when", describeWhen(start.getTime() - now)),
+      h("p", "next-date", formatDate(start) + " at " + formatTime(start)),
+      h("p", "next-goal", "Goal: " + (booking.fitnessGoal || "General session"))
+    );
+    const btn = h("button", "btn btn-primary", "Add to calendar");
+    btn.type = "button";
+    btn.addEventListener("click", () => downloadIcs(booking, start));
+    card.append(btn);
+    next.append(card);
+  } else {
+    const empty = h("p", "notif-empty", "Nothing scheduled. ");
+    const link = h("a", "", "Book a free trial →");
+    link.href = "index.html#booking";
+    empty.append(link);
+    next.append(empty);
+  }
+
+  // upcoming list (everything after the next one)
+  const upBox = $("upcomingList");
+  upBox.replaceChildren();
+  if (upcoming.length > 1) {
+    upcoming.slice(1).forEach(({ booking, start }) => {
+      const item = h("div", "notif-item");
+      const left = h("div");
+      left.append(h("strong", "", booking.fitnessGoal || "General session"),
+                  h("p", "", formatDate(start) + " at " + formatTime(start)));
+      item.append(left, h("span", "notif-when", describeWhen(start.getTime() - now)));
+      upBox.append(item);
+    });
+  } else {
+    upBox.append(h("p", "notif-empty", upcoming.length ? "No other upcoming sessions." : "—"));
+  }
+
+  // past list (latest 5)
+  const pastBox = $("pastList");
+  pastBox.replaceChildren();
+  if (past.length) {
+    past.slice(0, 5).forEach(({ booking, start }) => {
+      const item = h("div", "notif-item is-past");
+      const left = h("div");
+      left.append(h("strong", "", booking.fitnessGoal || "General session"),
+                  h("p", "", formatDate(start) + " at " + formatTime(start)));
+      item.append(left, h("span", "notif-when", "Completed"));
+      pastBox.append(item);
+    });
+  } else {
+    pastBox.append(h("p", "notif-empty", "No past sessions yet."));
+  }
+}
+
+async function load() {
+  try {
+    const res = await authFetch("/me/bookings");
+    if (res.status === 401 || res.status === 403) { logout(); return; }
+    if (!res.ok) throw new Error();
+    sessions = (await res.json())
+      .map((b) => ({ booking: b, start: bookingStart(b) }))
+      .filter((s) => s.start)
+      .sort((a, b) => a.start - b.start);
+    render();
+    setInterval(render, 60000); // keep the countdown fresh without refetching
+  } catch (e) {
+    $("notifLede").textContent = "Couldn't load your sessions. Make sure the backend is running.";
+  }
+}
+
+load();
+</script>
+</body>
+</html>

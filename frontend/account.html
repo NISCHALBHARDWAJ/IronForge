@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Account — Iron Forge</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap nav">
+    <a href="index.html" class="logo">IRON<span>FORGE</span></a>
+    <nav class="nav-links" id="navLinks">
+      <span id="authNavSlot" class="auth-nav-slot"></span>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="section section-dark">
+    <div class="wrap">
+      <p class="eyebrow">Member Area</p>
+      <h2 id="welcomeHeading">My Account</h2>
+      <p class="section-lede" id="accountEmail"></p>
+
+      <h3 class="account-subheading">My Free Trial Bookings</h3>
+      <div id="bookingsList" class="bookings-list">
+        <p class="form-status">Loading your bookings…</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <a href="index.html" class="logo">IRON<span>FORGE</span></a>
+    <p>© 2026 Iron Forge Gym. All rights reserved.</p>
+  </div>
+</footer>
+
+<script src="config.js"></script>
+<script src="auth.js"></script>
+<script>
+// Guard: bounce anyone who isn't logged in back to the login page.
+if (!isLoggedIn()) {
+  window.location.href = "login.html";
+}
+
+async function loadAccount() {
+  const user = getStoredUser();
+  document.getElementById("welcomeHeading").textContent = `Welcome back, ${user.name.split(" ")[0]}`;
+  document.getElementById("accountEmail").textContent = user.email;
+
+  const listEl = document.getElementById("bookingsList");
+
+  try {
+    const res = await authFetch("/me/bookings");
+
+    if (res.status === 401 || res.status === 403) {
+      // Token expired or invalid — send them back to log in again.
+      logout();
+      return;
+    }
+
+    const bookings = await res.json();
+
+    if (!bookings.length) {
+      listEl.innerHTML = `<p class="form-status">You haven't booked a free trial yet. <a href="index.html#booking">Book one now →</a></p>`;
+      return;
+    }
+
+    listEl.innerHTML = bookings.map(b => `
+      <div class="booking-card">
+        <div>
+          <strong>${esc(b.fitnessGoal || "General session")}</strong>
+          <p>${esc(b.preferredDate)} at ${esc(b.preferredTime)}</p>
+        </div>
+      </div>
+    `).join("");
+  } catch (err) {
+    listEl.innerHTML = `<p class="form-status err">Couldn't load your bookings. Make sure the backend is running.</p>`;
+  }
+}
+
+loadAccount();
+</script>
+</body>
+</html>

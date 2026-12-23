@@ -1,0 +1,30 @@
+package com.gym.ai;
+
+import org.springframework.stereotype.Component;
+
+import java.util.ArrayDeque;
+import java.util.Deque;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+
+/** Tiny in-memory sliding-window limiter so one visitor can't hammer the (slow) language model. */
+@Component
+public class SimpleRateLimiter {
+
+    private final Map<String, Deque<Long>> hits = new ConcurrentHashMap<>();
+
+    public boolean allow(String key, int maxRequests, long windowMs) {
+        long now = System.currentTimeMillis();
+        Deque<Long> queue = hits.computeIfAbsent(key, k -> new ArrayDeque<>());
+        synchronized (queue) {
+            while (!queue.isEmpty() && now - queue.peekFirst() > windowMs) {
+                queue.pollFirst();
+            }
+            if (queue.size() >= maxRequests) {
+                return false;
+            }
+            queue.addLast(now);
+            return true;
+        }
+    }
+}

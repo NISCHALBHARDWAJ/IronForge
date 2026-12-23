@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sign Up — Iron Forge</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap nav">
+    <a href="index.html" class="logo">IRON<span>FORGE</span></a>
+    <nav class="nav-links" id="navLinks">
+      <span id="authNavSlot" class="auth-nav-slot"></span>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="section auth-section">
+    <div class="wrap auth-wrap">
+      <p class="eyebrow">Members</p>
+      <h2>Create your account</h2>
+      <form class="card-form" id="registerForm" novalidate>
+        <div class="form-row">
+          <label for="name">Name</label>
+          <input type="text" id="name" name="name" required autocomplete="name">
+        </div>
+        <div class="form-row">
+          <label for="email">Email</label>
+          <input type="email" id="email" name="email" required autocomplete="email">
+        </div>
+        <div class="form-row">
+          <label for="password">Password</label>
+          <input type="password" id="password" name="password" required minlength="8" autocomplete="new-password">
+          <small class="field-hint">At least 8 characters.</small>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Sign Up</button>
+        <p class="form-status" id="registerStatus" role="status"></p>
+      </form>
+      <p class="auth-switch">Already have an account? <a href="login.html">Log in</a></p>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <a href="index.html" class="logo">IRON<span>FORGE</span></a>
+    <p>© 2026 Iron Forge Gym. All rights reserved.</p>
+  </div>
+</footer>
+
+<script src="config.js"></script>
+<script src="auth.js"></script>
+<script>
+document.getElementById("registerForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const statusEl = document.getElementById("registerStatus");
+  const submitBtn = e.target.querySelector("button[type=submit]");
+  const data = {
+    name: document.getElementById("name").value,
+    email: document.getElementById("email").value,
+    password: document.getElementById("password").value
+  };
+
+  submitBtn.disabled = true;
+  statusEl.textContent = "Creating your account…";
+  statusEl.className = "form-status";
+
+  try {
+    const res = await authFetch("/auth/register", { method: "POST", body: JSON.stringify(data) });
+    const body = await res.json();
+
+    if (!res.ok) {
+      throw new Error(body.message || "Could not create account.");
+    }
+
+    saveSession(body.token, { name: body.name, email: body.email, role: body.role });
+    window.location.href = "account.html";
+  } catch (err) {
+    statusEl.textContent = err.message;
+    statusEl.className = "form-status err";
+    submitBtn.disabled = false;
+  }
+});
+</script>
+</body>
+</html>

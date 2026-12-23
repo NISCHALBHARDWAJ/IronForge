@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Dashboard — Iron Forge</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap nav">
+    <a href="index.html" class="logo">IRON<span>FORGE</span> <small class="admin-tag">ADMIN</small></a>
+    <nav class="nav-links" id="navLinks">
+      <span id="authNavSlot" class="auth-nav-slot"></span>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="section section-dark">
+    <div class="wrap">
+      <p class="eyebrow">Admin</p>
+      <h2>Dashboard</h2>
+
+      <div class="admin-summary" id="summaryGrid"></div>
+
+      <div class="admin-tabs" id="adminTabs">
+        <button class="admin-tab active" data-tab="bookings">Bookings</button>
+        <button class="admin-tab" data-tab="messages">Messages</button>
+        <button class="admin-tab" data-tab="trainers">Trainers</button>
+        <button class="admin-tab" data-tab="programs">Programs</button>
+      </div>
+
+      <div id="tab-bookings" class="admin-panel">
+        <table class="admin-table" id="bookingsTable"></table>
+      </div>
+
+      <div id="tab-messages" class="admin-panel" hidden>
+        <table class="admin-table" id="messagesTable"></table>
+      </div>
+
+      <div id="tab-trainers" class="admin-panel" hidden>
+        <form class="card-form admin-add-form" id="addTrainerForm">
+          <div class="form-row two">
+            <div><label>Name</label><input type="text" id="tName" required></div>
+            <div><label>Specialization</label><input type="text" id="tSpec" required></div>
+          </div>
+          <div class="form-row two">
+            <div><label>Experience</label><input type="text" id="tExp" placeholder="e.g. 5 Years" required></div>
+            <div><label>Image filename</label><input type="text" id="tImage" placeholder="e.g. name.svg"></div>
+          </div>
+          <button type="submit" class="btn btn-primary">Add Trainer</button>
+        </form>
+        <table class="admin-table" id="trainersTable"></table>
+      </div>
+
+      <div id="tab-programs" class="admin-panel" hidden>
+        <form class="card-form admin-add-form" id="addProgramForm">
+          <div class="form-row two">
+            <div><label>Program Name</label><input type="text" id="pName" placeholder="e.g. Pilates" required></div>
+            <div><label>Duration</label><input type="text" id="pDuration" placeholder="e.g. 45 min" required></div>
+          </div>
+          <div class="form-row">
+            <label>Difficulty</label>
+            <select id="pDifficulty" required>
+              <option value="Beginner">Beginner</option>
+              <option value="Intermediate">Intermediate</option>
+              <option value="Advanced">Advanced</option>
+              <option value="All Levels">All Levels</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-primary">Add Program</button>
+        </form>
+        <table class="admin-table" id="programsTable"></table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <a href="index.html" class="logo">IRON<span>FORGE</span></a>
+    <p>© 2026 Iron Forge Gym. All rights reserved.</p>
+  </div>
+</footer>
+
+<script src="config.js"></script>
+<script src="auth.js"></script>
+<script>
+// ---- guard: must be logged in AND an admin ----
+const currentUser = getStoredUser();
+if (!isLoggedIn() || !currentUser || currentUser.role !== "ADMIN") {
+  window.location.href = "login.html";
+}
+
+// ---- tabs ----
+document.querySelectorAll(".admin-tab").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".admin-tab").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".admin-panel").forEach(p => p.hidden = true);
+    btn.classList.add("active");
+    document.getElementById(`tab-${btn.dataset.tab}`).hidden = false;
+  });
+});
+
+// ---- summary cards ----
+async function loadSummary() {
+  const res = await authFetch("/admin/summary");
+  if (!res.ok) return;
+  const data = await res.json();
+  document.getElementById("summaryGrid").innerHTML = `
+    <div class="summary-card"><span class="summary-num">${data.bookings}</span><span>Bookings</span></div>
+    <div class="summary-card"><span class="summary-num">${data.messages}</span><span>Messages</span></div>
+    <div class="summary-card"><span class="summary-num">${data.trainers}</span><span>Trainers</span></div>
+    <div class="summary-card"><span class="summary-num">${data.programs}</span><span>Programs</span></div>
+  `;
+}
+
+// ---- bookings table ----
+async function loadBookings() {
+  const res = await authFetch("/admin/bookings");
+  const bookings = await res.json();
+  const table = document.getElementById("bookingsTable");
+  table.innerHTML = `
+    <tr><th>Name</th><th>Email</th><th>Date</th><th>Time</th><th>Goal</th><th></th></tr>
+    ${bookings.map(b => `
+      <tr>
+        <td>${esc(b.name)}</td><td>${esc(b.email)}</td><td>${esc(b.preferredDate)}</td>
+        <td>${esc(b.preferredTime)}</td><td>${esc(b.fitnessGoal || "—")}</td>
+        <td><button class="btn-delete" data-type="bookings" data-id="${b.id}">Delete</button></td>
+      </tr>`).join("")}
+  `;
+}
+
+// ---- messages table ----
+async function loadMessages() {
+  const res = await authFetch("/admin/messages");
+  const messages = await res.json();
+  const table = document.getElementById("messagesTable");
+  table.innerHTML = `
+    <tr><th>Name</th><th>Email</th><th>Message</th><th></th></tr>
+    ${messages.map(m => `
+      <tr>
+        <td>${esc(m.name)}</td><td>${esc(m.email)}</td><td>${esc(m.message)}</td>
+        <td><button class="btn-delete" data-type="messages" data-id="${m.id}">Delete</button></td>
+      </tr>`).join("")}
+  `;
+}
+
+// ---- trainers table + add form ----
+async function loadTrainers() {
+  const res = await authFetch("/trainers");
+  const trainers = await res.json();
+  const table = document.getElementById("trainersTable");
+  table.innerHTML = `
+    <tr><th>Name</th><th>Specialization</th><th>Experience</th><th></th></tr>
+    ${trainers.map(t => `
+      <tr>
+        <td>${esc(t.name)}</td><td>${esc(t.specialization)}</td><td>${esc(t.experience)}</td>
+        <td><button class="btn-delete" data-type="trainers" data-id="${t.id}">Delete</button></td>
+      </tr>`).join("")}
+  `;
+}
+
+document.getElementById("addTrainerForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const body = {
+    name: document.getElementById("tName").value,
+    specialization: document.getElementById("tSpec").value,
+    experience: document.getElementById("tExp").value,
+    image: document.getElementById("tImage").value || null
+  };
+  const res = await authFetch("/admin/trainers", { method: "POST", body: JSON.stringify(body) });
+  if (res.ok) {
+    e.target.reset();
+    loadTrainers();
+    loadSummary();
+  }
+});
+
+// ---- programs table + add form ----
+async function loadPrograms() {
+  const res = await authFetch("/programs");
+  const programs = await res.json();
+  const table = document.getElementById("programsTable");
+  table.innerHTML = `
+    <tr><th>Name</th><th>Duration</th><th>Difficulty</th><th></th></tr>
+    ${programs.map(p => `
+      <tr>
+        <td>${esc(p.name)}</td><td>${esc(p.duration)}</td><td>${esc(p.difficulty)}</td>
+        <td><button class="btn-delete" data-type="programs" data-id="${p.id}">Delete</button></td>
+      </tr>`).join("")}
+  `;
+}
+
+document.getElementById("addProgramForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const body = {
+    name: document.getElementById("pName").value,
+    duration: document.getElementById("pDuration").value,
+    difficulty: document.getElementById("pDifficulty").value
+  };
+  const res = await authFetch("/admin/programs", { method: "POST", body: JSON.stringify(body) });
+  if (res.ok) {
+    e.target.reset();
+    loadPrograms();
+    loadSummary();
+  }
+});
+
+// ---- delegated delete handling ----
+document.addEventListener("click", async (e) => {
+  if (!e.target.classList.contains("btn-delete")) return;
+  const { type, id } = e.target.dataset;
+  if (!confirm("Delete this item?")) return;
+
+  await authFetch(`/admin/${type}/${id}`, { method: "DELETE" });
+
+  if (type === "bookings") loadBookings();
+  if (type === "messages") loadMessages();
+  if (type === "trainers") loadTrainers();
+  if (type === "programs") loadPrograms();
+  loadSummary();
+});
+
+loadSummary();
+loadBookings();
+loadMessages();
+loadTrainers();
+loadPrograms();
+</script>
+</body>
+</html>

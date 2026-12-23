@@ -1,0 +1,125 @@
+/* =========================================================
+   Iron Forge — AI features (chat widget + AI Coach page)
+   Uses the design tokens from style.css (--ember, --iron, ...)
+   ========================================================= */
+
+/* ---------- floating chat widget ---------- */
+.ai-fab{
+  position:fixed; right:20px; bottom:calc(20px + env(safe-area-inset-bottom, 0px)); z-index:70;
+  width:56px; height:56px; border-radius:50%; border:none;
+  background:var(--ember); color:var(--ink);
+  display:grid; place-items:center; cursor:pointer;
+  box-shadow:0 6px 20px rgba(0,0,0,0.4);
+  transition:transform 0.15s ease, background 0.15s ease;
+}
+.ai-fab:hover{ background:#ff6a42; transform:translateY(-2px); }
+.ai-fab:focus-visible{ outline:3px solid var(--chalk); outline-offset:3px; }
+
+.ai-panel{
+  position:fixed; right:20px; bottom:calc(88px + env(safe-area-inset-bottom, 0px)); z-index:70;
+  width:min(380px, calc(100vw - 32px));
+  height:min(540px, calc(100vh - 130px));
+  display:flex; flex-direction:column;
+  background:var(--iron); color:var(--chalk);
+  border:1px solid var(--line); border-radius:8px; overflow:hidden;
+  box-shadow:0 16px 48px rgba(0,0,0,0.5);
+}
+.ai-panel[hidden]{ display:none; }
+
+.ai-head{
+  display:flex; align-items:center; justify-content:space-between;
+  padding:14px 16px; background:var(--ink); border-bottom:1px solid var(--line);
+}
+.ai-head strong{ font-family:var(--display); text-transform:uppercase; letter-spacing:0.03em; font-weight:400; font-size:1.1rem; }
+.ai-badge{
+  margin-left:10px; font-family:var(--mono); font-size:0.66rem; letter-spacing:0.06em; text-transform:uppercase;
+  color:var(--steel); border:1px solid var(--line); border-radius:3px; padding:2px 6px;
+}
+.ai-close{ background:none; border:none; color:var(--chalk); font-size:1.6rem; line-height:1; padding:2px 8px; cursor:pointer; }
+.ai-close:focus-visible{ outline:2px solid var(--ember); }
+
+.ai-log{ flex:1; overflow-y:auto; padding:14px; display:flex; flex-direction:column; gap:10px; }
+.ai-msg{
+  max-width:88%; padding:10px 13px; border-radius:8px; font-size:0.92rem; line-height:1.5;
+  white-space:pre-wrap; overflow-wrap:anywhere;
+}
+.ai-bot{ align-self:flex-start; background:var(--iron-2); border:1px solid var(--line); }
+.ai-user{ align-self:flex-end; background:var(--ember); color:var(--ink); font-weight:500; }
+.ai-pending{ opacity:0.65; font-style:italic; }
+
+.ai-chips{ display:flex; flex-wrap:wrap; gap:8px; padding:0 14px 10px; }
+.ai-chips[hidden]{ display:none; }
+.ai-chip{
+  background:none; border:1px solid var(--line); color:var(--chalk);
+  border-radius:999px; padding:6px 12px; font-size:0.8rem; cursor:pointer;
+}
+.ai-chip:hover{ border-color:var(--ember); color:var(--ember); }
+
+.ai-form{ display:flex; gap:8px; padding:10px 14px; border-top:1px solid var(--line); }
+.ai-form input{
+  flex:1; min-width:0; font-size:16px; /* 16px stops iOS zooming on focus */
+  background:var(--ink); border:1px solid var(--line); color:var(--chalk);
+  border-radius:var(--radius); padding:10px 12px;
+}
+.ai-send{
+  background:var(--ember); color:var(--ink); border:none; border-radius:var(--radius);
+  padding:0 16px; font-weight:700; cursor:pointer;
+}
+.ai-send:disabled{ opacity:0.5; cursor:not-allowed; }
+.ai-foot{ margin:0; padding:0 14px 10px; font-size:0.7rem; color:var(--steel); }
+
+@media (max-width:480px){
+  .ai-panel{ right:8px; left:8px; width:auto; bottom:calc(84px + env(safe-area-inset-bottom, 0px)); }
+  .ai-fab{ right:14px; }
+}
+
+/* ---------- AI Coach page ---------- */
+.mode-badge{
+  display:inline-block; margin-left:8px; font-family:var(--mono); font-size:0.7rem;
+  letter-spacing:0.06em; text-transform:uppercase; color:var(--steel);
+  border:1px solid var(--line); border-radius:3px; padding:2px 8px; vertical-align:middle;
+}
+.mode-badge.on{ color:var(--ember); border-color:var(--ember); }
+
+.coach-form-grid{ display:grid; grid-template-columns:repeat(3, 1fr); gap:16px; }
+.coach-form-grid .form-row{ margin:0; }
+.coach-check{ display:flex; align-items:center; gap:10px; font-size:0.9rem; color:#D8D2C4; }
+.coach-check input{ width:18px; height:18px; accent-color:var(--ember); }
+
+.coach-meta{ color:var(--steel); font-family:var(--mono); font-size:0.8rem; margin:-18px 0 24px; }
+.coach-note{
+  background:var(--iron-2); border:1px solid var(--line); border-left:4px solid var(--ember);
+  border-radius:var(--radius); padding:18px 20px; margin-bottom:8px; color:var(--chalk);
+}
+.coach-note p{ margin:8px 0 0; white-space:pre-wrap; }
+
+.coach-days{ display:grid; grid-template-columns:repeat(3, 1fr); gap:14px; }
+.day-card{
+  background:var(--iron-2); border:1px solid var(--line); border-radius:var(--radius);
+  padding:18px; color:var(--chalk);
+}
+.day-name{ display:block; font-family:var(--mono); font-size:0.72rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--ember); margin-bottom:4px; }
+.day-list{ margin:12px 0 0; padding-left:18px; list-style:disc; }
+.day-list li{ padding:3px 0; font-size:0.86rem; color:#D8D2C4; }
+
+.coach-meals{ display:grid; grid-template-columns:repeat(2, 1fr); gap:14px; }
+.meal-row{ background:var(--iron-2); border:1px solid var(--line); border-radius:var(--radius); padding:16px 18px; color:var(--chalk); }
+.meal-row p{ margin:6px 0 0; font-size:0.9rem; color:#D8D2C4; }
+.meal-macros{ display:block; font-family:var(--mono); font-size:0.78rem; color:var(--steel); margin-top:2px; }
+.coach-notes-list{ padding-left:20px; list-style:disc; color:#D8D2C4; }
+.coach-notes-list li{ padding:4px 0; font-size:0.92rem; }
+
+.insight-list{ margin:0 0 18px; padding-left:20px; list-style:disc; color:#D8D2C4; }
+.insight-list li{ padding:4px 0; }
+.log-form-grid{ display:grid; grid-template-columns:repeat(4, 1fr); gap:16px; align-items:end; }
+.log-notes{ grid-column:1 / -1; }
+.log-empty{ color:var(--steel); font-family:var(--mono); font-size:0.85rem; }
+
+@media (max-width:960px){
+  .coach-days{ grid-template-columns:repeat(2, 1fr); }
+  .log-form-grid{ grid-template-columns:repeat(2, 1fr); }
+}
+@media (max-width:640px){
+  .coach-form-grid, .coach-days, .coach-meals, .log-form-grid{ grid-template-columns:1fr; }
+  .coach-meta{ margin-top:-8px; }
+}

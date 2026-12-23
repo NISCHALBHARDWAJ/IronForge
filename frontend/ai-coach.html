@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Coach — Iron Forge</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="ai.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap nav">
+    <a href="index.html" class="logo">IRON<span>FORGE</span></a>
+    <nav class="nav-links" id="navLinks">
+      <span id="authNavSlot" class="auth-nav-slot"></span>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="section section-dark">
+    <div class="wrap">
+      <p class="eyebrow">AI Coach</p>
+      <h2>Plan it. Log it. Improve it.</h2>
+      <p class="section-lede">
+        Personalised calorie targets, a weekly workout split and a sample meal day &mdash; plus insights from your own training log.
+        <span class="mode-badge" id="modeBadge">Checking AI&hellip;</span>
+      </p>
+
+      <div class="admin-tabs">
+        <button type="button" class="admin-tab active" data-tab="plan">Plan Generator</button>
+        <button type="button" class="admin-tab" data-tab="log">Workout Log &amp; Insights</button>
+      </div>
+
+      <!-- ===== PLAN GENERATOR ===== -->
+      <div id="tab-plan">
+        <form class="card-form" id="planForm" novalidate>
+          <div class="coach-form-grid">
+            <div class="form-row"><label for="sex">Sex</label>
+              <select id="sex" name="sex"><option value="male">Male</option><option value="female">Female</option></select></div>
+            <div class="form-row"><label for="age">Age</label>
+              <input type="number" id="age" name="age" min="14" max="80" required></div>
+            <div class="form-row"><label for="heightCm">Height (cm)</label>
+              <input type="number" id="heightCm" name="heightCm" min="120" max="230" step="0.1" required></div>
+            <div class="form-row"><label for="weightKg">Weight (kg)</label>
+              <input type="number" id="weightKg" name="weightKg" min="30" max="250" step="0.1" required></div>
+            <div class="form-row"><label for="activity">Daily activity</label>
+              <select id="activity" name="activity">
+                <option value="sedentary">Mostly sitting</option>
+                <option value="light" selected>Light (on my feet some of the day)</option>
+                <option value="moderate">Moderate (active most of the day)</option>
+                <option value="active">Very active (physical job)</option>
+              </select></div>
+            <div class="form-row"><label for="goal">Goal</label>
+              <select id="goal" name="goal">
+                <option value="weight loss">Weight loss</option>
+                <option value="muscle gain">Muscle gain</option>
+                <option value="strength">Strength</option>
+                <option value="general fitness">General fitness</option>
+              </select></div>
+            <div class="form-row"><label for="level">Experience</label>
+              <select id="level" name="level">
+                <option value="beginner">Beginner</option>
+                <option value="intermediate">Intermediate</option>
+                <option value="advanced">Advanced</option>
+              </select></div>
+            <div class="form-row"><label for="daysPerWeek">Training days / week</label>
+              <select id="daysPerWeek" name="daysPerWeek">
+                <option value="2">2</option><option value="3" selected>3</option><option value="4">4</option>
+                <option value="5">5</option><option value="6">6</option>
+              </select></div>
+            <div class="form-row"><label for="diet">Diet</label>
+              <select id="diet" name="diet">
+                <option value="vegetarian">Vegetarian</option>
+                <option value="non-vegetarian">Non-vegetarian</option>
+                <option value="vegan">Vegan</option>
+              </select></div>
+          </div>
+          <label class="coach-check"><input type="checkbox" id="useAi" name="useAi" checked> Add AI-written coach notes (slower when using a local model)</label>
+          <button type="submit" class="btn btn-primary" id="planBtn">Build My Plan</button>
+          <p class="form-status" id="planStatus" role="status"></p>
+        </form>
+
+        <div id="planResult" hidden></div>
+      </div>
+
+      <!-- ===== WORKOUT LOG & INSIGHTS ===== -->
+      <div id="tab-log" hidden>
+        <h3 class="account-subheading" style="margin-top:8px">Your insights</h3>
+        <div id="insights"><p class="log-empty">Analysing your sessions&hellip;</p></div>
+
+        <h3 class="account-subheading">Log a workout</h3>
+        <form class="card-form" id="logForm" novalidate>
+          <div class="log-form-grid">
+            <div class="form-row"><label for="logDate">Date</label><input type="date" id="logDate" required></div>
+            <div class="form-row"><label for="logType">Type</label>
+              <select id="logType">
+                <option>Strength</option><option>Cardio</option><option>HIIT</option>
+                <option>Yoga</option><option>Sports</option><option>Other</option>
+              </select></div>
+            <div class="form-row"><label for="logMinutes">Minutes</label>
+              <input type="number" id="logMinutes" min="5" max="300" value="45" required></div>
+            <button type="submit" class="btn btn-primary" id="logBtn">Add</button>
+            <div class="form-row log-notes"><label for="logNotes">Notes (optional)</label>
+              <input type="text" id="logNotes" maxlength="200" placeholder="e.g. new squat PR"></div>
+          </div>
+          <p class="form-status" id="logStatus" role="status"></p>
+        </form>
+
+        <h3 class="account-subheading">Recent sessions</h3>
+        <div id="logList"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <a href="index.html" class="logo">IRON<span>FORGE</span></a>
+    <p>© 2026 Iron Forge Gym. General fitness information, not medical advice.</p>
+  </div>
+</footer>
+
+<script src="config.js"></script>
+<script src="auth.js"></script>
+<script src="ai-chat.js"></script>
+<script>
+// Members only.
+if (!isLoggedIn()) { window.location.href = "login.html"; }
+
+const $ = (id) => document.getElementById(id);
+
+// Build DOM with textContent (never innerHTML) so nothing returned by the API or the
+// language model can inject markup.
+function h(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+
+function todayLocal() {
+  const d = new Date();
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+
+function setStatus(el, msg, isError) {
+  el.textContent = msg;
+  el.className = "form-status" + (msg ? (isError ? " err" : " ok") : "");
+}
+
+// Reads a {"message": "..."} error body if there is one.
+async function errorMessage(res, fallback) {
+  try { const b = await res.json(); if (b && b.message) return b.message; } catch (e) { /* ignore */ }
+  return fallback;
+}
+
+// ---------- AI status badge ----------
+async function loadStatus() {
+  const badge = $("modeBadge");
+  try {
+    const d = await (await fetch(API_BASE + "/ai/status")).json();
+    badge.textContent = d.llmAvailable ? "Smart mode · local LLM" : "Basic mode · rule-based";
+    badge.classList.toggle("on", !!d.llmAvailable);
+  } catch (e) {
+    badge.textContent = "AI offline";
+  }
+}
+
+// ---------- tabs ----------
+document.querySelectorAll(".admin-tab").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".admin-tab").forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    $("tab-plan").hidden = btn.dataset.tab !== "plan";
+    $("tab-log").hidden = btn.dataset.tab !== "log";
+    if (btn.dataset.tab === "log") { loadLogs(); loadInsights(); }
+  });
+});
+
+// ---------- plan generator ----------
+function renderPlan(p) {
+  const box = $("planResult");
+  box.replaceChildren();
+
+  const cards = h("div", "admin-summary");
+  [["Calories", p.targets.calories + " kcal"], ["Protein", p.targets.proteinG + " g"],
+   ["Carbs", p.targets.carbsG + " g"], ["Fat", p.targets.fatG + " g"]].forEach(([label, val]) => {
+    const c = h("div", "summary-card");
+    c.append(h("span", "summary-num", val), h("span", "", label));
+    cards.append(c);
+  });
+  cards.style.marginTop = "36px";
+  box.append(cards);
+  box.append(h("p", "coach-meta", "Estimated maintenance: " + p.targets.tdee + " kcal/day (BMR " + p.targets.bmr + " kcal)."));
+
+  const note = h("div", "coach-note");
+  note.append(h("strong", "", p.aiGenerated ? "Coach notes (AI-written)" : "Coach notes"), h("p", "", p.coachNotes));
+  box.append(note);
+
+  box.append(h("h3", "account-subheading", "Weekly workout plan"));
+  const days = h("div", "coach-days");
+  p.workouts.forEach((d) => {
+    const card = h("div", "day-card");
+    card.append(h("span", "day-name", d.day), h("strong", "", d.focus));
+    const ul = h("ul", "day-list");
+    d.exercises.forEach((x) => ul.append(h("li", "", x)));
+    card.append(ul);
+    days.append(card);
+  });
+  box.append(days);
+
+  box.append(h("h3", "account-subheading", "Sample day of eating"));
+  const meals = h("div", "coach-meals");
+  p.meals.forEach((m) => {
+    const row = h("div", "meal-row");
+    row.append(h("strong", "", m.name), h("span", "meal-macros", m.calories + " kcal · " + m.proteinG + " g protein"), h("p", "", m.suggestion));
+    meals.append(row);
+  });
+  box.append(meals);
+
+  box.append(h("h3", "account-subheading", "Good to know"));
+  const ul = h("ul", "coach-notes-list");
+  p.notes.forEach((n) => ul.append(h("li", "", n)));
+  box.append(ul);
+
+  box.hidden = false;
+  box.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+$("planForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const f = e.target;
+  if (!f.checkValidity()) { f.reportValidity(); return; }
+
+  const payload = {
+    sex: f.sex.value, age: Number(f.age.value),
+    heightCm: Number(f.heightCm.value), weightKg: Number(f.weightKg.value),
+    activity: f.activity.value, goal: f.goal.value, level: f.level.value,
+    daysPerWeek: Number(f.daysPerWeek.value), diet: f.diet.value, useAi: f.useAi.checked
+  };
+
+  const status = $("planStatus");
+  $("planBtn").disabled = true;
+  setStatus(status, f.useAi.checked ? "Building your plan… AI notes can take up to a minute on a local model." : "Building your plan…", false);
+
+  try {
+    const res = await authFetch("/ai/plan", { method: "POST", body: JSON.stringify(payload) });
+    if (res.status === 401 || res.status === 403) { logout(); return; }
+    if (!res.ok) throw new Error(await errorMessage(res, "Couldn't build your plan. Please check your details and try again."));
+    renderPlan(await res.json());
+    setStatus(status, "", false);
+  } catch (err) {
+    setStatus(status, err instanceof TypeError ? "Couldn't reach the server. Make sure the backend is running." : err.message, true);
+  } finally {
+    $("planBtn").disabled = false;
+  }
+});
+
+// ---------- workout log ----------
+$("logDate").value = todayLocal();
+
+function renderLogs(logs) {
+  const box = $("logList");
+  box.replaceChildren();
+  if (!logs.length) {
+    box.append(h("p", "log-empty", "No sessions logged yet. Add your first one above."));
+    return;
+  }
+  const table = h("table", "admin-table");
+  const head = h("tr");
+  ["Date", "Type", "Minutes", "Notes", ""].forEach((t) => head.append(h("th", "", t)));
+  table.append(head);
+  logs.forEach((l) => {
+    const tr = h("tr");
+    tr.append(h("td", "", l.date), h("td", "", l.type), h("td", "", String(l.durationMinutes)), h("td", "", l.notes || "—"));
+    const td = h("td");
+    const del = h("button", "btn-delete", "Delete");
+    del.type = "button";
+    del.addEventListener("click", async () => {
+      if (!confirm("Delete this session?")) return;
+      await authFetch("/ai/workouts/" + l.id, { method: "DELETE" });
+      loadLogs(); loadInsights();
+    });
+    td.append(del);
+    tr.append(td);
+    table.append(tr);
+  });
+  box.append(table);
+}
+
+async function loadLogs() {
+  try {
+    const res = await authFetch("/ai/workouts");
+    if (res.status === 401 || res.status === 403) { logout(); return; }
+    renderLogs(await res.json());
+  } catch (e) {
+    $("logList").replaceChildren(h("p", "form-status err", "Couldn't load your sessions. Make sure the backend is running."));
+  }
+}
+
+function renderInsights(d) {
+  const box = $("insights");
+  box.replaceChildren();
+  const s = d.stats;
+
+  const cards = h("div", "admin-summary");
+  [[s.sessionsLast7, "Sessions (7 days)"], [s.sessionsLast30, "Sessions (30 days)"],
+   [s.minutesLast7, "Minutes (7 days)"], [s.streakDays, "Day streak"]].forEach(([val, label]) => {
+    const c = h("div", "summary-card");
+    c.append(h("span", "summary-num", String(val)), h("span", "", label));
+    cards.append(c);
+  });
+  box.append(cards);
+
+  const ul = h("ul", "insight-list");
+  d.observations.forEach((o) => ul.append(h("li", "", o)));
+  box.append(ul);
+
+  if (d.coachComment) {
+    const note = h("div", "coach-note");
+    note.append(h("strong", "", "Coach comment (AI-written)"), h("p", "", d.coachComment));
+    box.append(note);
+  }
+}
+
+async function loadInsights() {
+  const box = $("insights");
+  box.replaceChildren(h("p", "log-empty", "Analysing your sessions…"));
+  try {
+    const res = await authFetch("/ai/insights");
+    if (res.status === 401 || res.status === 403) { logout(); return; }
+    if (!res.ok) throw new Error();
+    renderInsights(await res.json());
+  } catch (e) {
+    box.replaceChildren(h("p", "form-status err", "Couldn't load insights right now."));
+  }
+}
+
+$("logForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (!e.target.checkValidity()) { e.target.reportValidity(); return; }
+  const status = $("logStatus");
+  $("logBtn").disabled = true;
+  try {
+    const res = await authFetch("/ai/workouts", {
+      method: "POST",
+      body: JSON.stringify({
+        date: $("logDate").value, type: $("logType").value,
+        durationMinutes: Number($("logMinutes").value), notes: $("logNotes").value.trim() || null
+      })
+    });
+    if (res.status === 401 || res.status === 403) { logout(); return; }
+    if (!res.ok) throw new Error(await errorMessage(res, "Couldn't save that session."));
+    $("logNotes").value = "";
+    setStatus(status, "Session added.", false);
+    loadLogs(); loadInsights();
+  } catch (err) {
+    setStatus(status, err instanceof TypeError ? "Couldn't reach the server. Make sure the backend is running." : err.message, true);
+  } finally {
+    $("logBtn").disabled = false;
+  }
+});
+
+loadStatus();
+</script>
+</body>
+</html>
